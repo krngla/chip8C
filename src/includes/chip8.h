@@ -1,0 +1,29 @@
+#pragma once
+#include <stdint.h>
+
+typedef uint8_t byte;
+typedef uint16_t word;
+typedef uint64_t line;
+
+typedef struct sprite{
+	byte height;
+	byte buf[15];
+}Sprite;
+
+extern byte memory[0x1000];
+extern byte V[0xF];
+extern byte stack[0xF];
+extern byte SP;
+
+extern byte delay_timer;
+extern byte sound_timer;
+
+extern line frame_buf[32];
+
+extern byte PC;
+extern word I;
+
+void push_stack(word address);
+word pop_stack();
+void clear_display();
+void draw_sprite(byte x, byte y, Sprite sprite);
