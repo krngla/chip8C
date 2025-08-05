@@ -59,7 +59,7 @@ word pop_stack(){
 		printf("Stack underflow! core dumped\n");
 		PANIC(-2);
 	}
-	return stack[SP--];
+	return stack[--SP];
 }
 void print_line(int line){
 #ifdef DEBUG
@@ -84,4 +84,106 @@ void draw_sprite(byte x, byte y, Sprite sprite){
 			V[0xF] = 1;
 		}
 	}
+}
+word get_font_addr(byte ch){
+	word index;
+	if(ch >= 0x0 && ch <= 0xF){
+		index = ch-1;
+	}else {
+		PANIC(-3);
+	}
+	return 0x50 + index * 5;
+}
+
+void load_fonts(){
+	//0
+	memory[0x50] = 0b00001111;
+	memory[0x51] = 0b00001001;
+	memory[0x52] = 0b00001001;
+	memory[0x53] = 0b00001001;
+	memory[0x54] = 0b00001111;
+	//1
+	memory[0x55] = 0b00000110;
+	memory[0x56] = 0b00001001;
+	memory[0x57] = 0b00000010;
+	memory[0x58] = 0b00000100;
+	memory[0x59] = 0b00001111;
+	//3
+	memory[0x5A] = 0b00001110;
+	memory[0x5B] = 0b00000001;
+	memory[0x5C] = 0b00000110;
+	memory[0x5D] = 0b00000001;
+	memory[0x5E] = 0b00001110;
+	//4
+	memory[0x5F]= 0b00001001;
+	memory[0x60] = 0b00001001;
+	memory[0x61] = 0b00001111;
+	memory[0x62] = 0b00000001;
+	memory[0x63] = 0b00000001;
+	//5
+	memory[0x64] = 0b00001111;
+	memory[0x65] = 0b00001000;
+	memory[0x66] = 0b00001110;
+	memory[0x67] = 0b00000001;
+	memory[0x68] = 0b00001110;
+	//6
+	memory[0x69] = 0b00000111;
+	memory[0x6A] = 0b00001000;
+	memory[0x6B] = 0b00001110;
+	memory[0x6C] = 0b00001001;
+	memory[0x6D] = 0b00000110;
+	//7
+	memory[0x6E] = 0b00001111;
+	memory[0x6F] = 0b00000001;
+	memory[0x70] = 0b00000010;
+	memory[0x71] = 0b00000010;
+	memory[0x72] = 0b00000010;
+	//8
+	memory[0x73] = 0b00000110;
+	memory[0x74] = 0b00001001;
+	memory[0x75] = 0b00000110;
+	memory[0x76] = 0b00001001;
+	memory[0x77] = 0b00000110;
+	//9
+	memory[0x78] = 0b00000110;
+	memory[0x79] = 0b00001001;
+	memory[0x7A] = 0b00000111;
+	memory[0x7B] = 0b00000001;
+	memory[0x7C] = 0b00001110;
+	//A
+	memory[0x7D] = 0b00000110;
+	memory[0x7E] = 0b00001001;
+	memory[0x7F] = 0b00001111;
+	memory[0x80] = 0b00001001;
+	memory[0x81] = 0b00001001;
+	//B
+	memory[0x82] = 0b00001110;
+	memory[0x83] = 0b00001001;
+	memory[0x84] = 0b00001110;
+	memory[0x85] = 0b00001001;
+	memory[0x86] = 0b00001110;
+	//C
+	memory[0x87] = 0b00000111;
+	memory[0x88] = 0b00001000;
+	memory[0x89] = 0b00001000;
+	memory[0x8A] = 0b00001000;
+	memory[0x8B] = 0b00000111;
+	//D
+	memory[0x8C] = 0b00001110;
+	memory[0x8D] = 0b00001001;
+	memory[0x8E] = 0b00001001;
+	memory[0x8F] = 0b00001001;
+	memory[0x90] = 0b00001110;
+	//E
+	memory[0x91] = 0b00001111;
+	memory[0x92] = 0b00001000;
+	memory[0x93] = 0b00001111;
+	memory[0x94] = 0b00001000;
+	memory[0x95] = 0b00001111;
+	//F
+	memory[0x96] = 0b00001111;
+	memory[0x97] = 0b00001000;
+	memory[0x98] = 0b00001110;
+	memory[0x99] = 0b00001000;
+	memory[0x9A] = 0b00001000;
 }

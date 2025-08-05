@@ -28,3 +28,5 @@ void push_stack(word address);
 word pop_stack();
 void clear_display();
 void draw_sprite(byte x, byte y, Sprite sprite);
+void load_fonts();
+word get_font_addr(byte);

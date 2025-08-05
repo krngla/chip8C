@@ -212,7 +212,7 @@ const int FONT_ADDR = 0x50;
 typedef uint64_t line;
 void op_FX29(word code){
 	byte X = (code & 0xF00) >> 8;
-	I = memory[FONT_ADDR + V[X] * 5];
+	I = get_font_addr(V[X]);
 }
 void op_FX33(word code){}
 void op_FX55(word code){}
