@@ -1,5 +1,5 @@
 source_files := $(wildcard src/*.c)
-include := src/includes
+include := includes
 flags := -Wall
 target := build/test
 

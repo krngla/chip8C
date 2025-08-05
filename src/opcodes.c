@@ -1,5 +1,5 @@
-#include "includes/opcodes.h"
-#include "includes/chip8.h"
+#include "opcodes.h"
+#include "chip8.h"
 #include <stdlib.h>
 
 void op_noop(word code){
