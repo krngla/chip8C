@@ -10,9 +10,10 @@ typedef struct sprite{
 	byte buf[15];
 }Sprite;
 
+#define STACK_SIZE 0xF
 extern byte memory[0x1000];
 extern byte V[0xF];
-extern byte stack[0xF];
+extern word stack[STACK_SIZE];
 extern byte SP;
 
 extern byte delay_timer;

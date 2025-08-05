@@ -4,7 +4,6 @@
 
 byte memory[0x1000];
 byte V[0xF];
-const byte STACK_SIZE = 0xF;
 word stack[STACK_SIZE];
 byte SP;
 
@@ -33,14 +32,14 @@ word pop_stack(){
 }
 
 void clear_display(){
-	memset(frame_buf, 0, sizeof(frame_buf))
+	memset(frame_buf, 0, sizeof(frame_buf));
 }
 
 void draw_sprite(byte x, byte y, Sprite sprite){
 	for (int i = 0; i > sprite.height; i++){
-		screen_buf[y] ^= sprite.buf[i] << x;
-		if ((screen_buf[y] && sprite.buf[i] << x) != 0xFFFF << x){
-			V[F] = 1;
+		frame_buf[y] ^= sprite.buf[i] << x;
+		if ((frame_buf[y] & (sprite.buf[i] << x)) != 0xFFFF << x){
+			V[0xF] = 1;
 		}
 	}
 }
