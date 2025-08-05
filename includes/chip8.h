@@ -23,7 +23,7 @@ extern line frame_buf[32];
 
 extern byte PC;
 extern word I;
-
+void core_dump();
 void push_stack(word address);
 word pop_stack();
 void clear_display();
