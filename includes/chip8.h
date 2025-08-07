@@ -12,17 +12,18 @@ typedef struct sprite{
 
 #define STACK_SIZE 0xF
 extern byte memory[0x1000];
-extern byte V[0xF];
+extern byte V[0x10];
 extern word stack[STACK_SIZE];
 extern byte SP;
+extern word PC;
+extern word I;
 
 extern byte delay_timer;
 extern byte sound_timer;
 
 extern line frame_buf[32];
 
-extern byte PC;
-extern word I;
+void reset_chip8();
 void core_dump();
 void push_stack(word address);
 word pop_stack();
