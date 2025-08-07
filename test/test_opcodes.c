@@ -92,9 +92,95 @@ bool test_2NNN(){
 }
 
 bool test_3XNN(){
-	PC = 0;
-	SP = 0;
+	reset_chip8();
+	PC = 10;
+	V[2] = 10;
+	V[3] = 0x20;
+	op_3XNN(0x20A);
+	if (PC != 12){
+		printf("Unexpected PC, want: %d, got: %d\n", 12, PC);
+		return false;
+	}
+	op_3XNN(0x209);
+	if (PC != 13){
+		printf("Unexpected PC, want: %d, got: %d\n", 13, PC);
+		return false;
+	}
+	op_3XNN(0x20B);
+	if (PC != 14){
+		printf("Unexpected PC, want: %d, got: %d\n", 14, PC);
+		return false;
+	}
+	op_3XNN(0x320);
+	if (PC != 16){
+		printf("Unexpected PC, want: %d, got: %d\n", 16, PC);
+		return false;
+	}
 	return true;
+}
+
+bool test_4XNN(){
+	reset_chip8();
+	PC = 10;
+	V[2] = 10;
+	V[3] = 0x20;
+	word input[4] = {0x20A, 0x209, 0x20B, 0x320};
+	word want[4] = {11,13,15,16};
+	for (int i = 0; i < 4; i++){
+		op_4XNN(input[i]);
+		if (PC != want[i]){
+			printf("Unexpected PC, want: %d, got: %d\n", want[i], PC);
+			return false;
+		}
+	}
+	return true;
+}
+
+bool test_5XY0(){
+	reset_chip8();
+	PC = 10;
+	V[2] = 0x33;
+	word input[5] = {0x32,0x34,0x33,0x23,0x43};
+	word want[5] = {11,12,14,15,16};
+	for (int i = 0; i < 5; i++){
+		V[3] = input[i];
+		op_5XY0(0x230);
+		if (PC != want[i]){
+			printf("Unexpected PC, want: %d, got: %d\n", want[i], PC);
+			return false;
+		}
+	}
+	return true;
+}
+
+bool test_6XNN(){
+	reset_chip8();
+	word input[5] = {0x132,0x134,0x233,0x323,0x443};
+	word reg[5] = {1,1,2,3,4};
+	word want[5] = {0x32,0x34,0x33,0x23,0x43};
+	for (int i = 0; i < 5; i++){
+		op_6XNN(input[i]);
+		if(V[reg[i]] != want[i]){
+			printf("Unexpected V[%X], want: %d, got: %d\n",reg[i], want[i], V[reg[i]]);
+			return false;
+		}
+	}
+	return true;
+}
+
+bool test_7XNN(){
+	reset_chip8();
+	word input[5] = {0x110,0x112,0x109,0x120,0x140};
+	word want[5] = {0x10,0x22,0x2B,0x4B,0x8B};
+	for (int i = 0; i < 5; i++){
+		op_7XNN(input[i]);
+		if(V[1] != want[i]){
+			printf("Unexpected V[1], want: %d, got: %d\n", want[i], V[1]);
+			return false;
+		}
+	}
+	return true;
+
 }
 
 int test_opcodes(){
@@ -102,5 +188,10 @@ int test_opcodes(){
 	TEST(test_00EE);
 	TEST(test_1NNN);
 	TEST(test_2NNN);
+	TEST(test_3XNN);
+	TEST(test_4XNN);
+	TEST(test_5XY0);
+	TEST(test_6XNN);
+	TEST(test_7XNN);
 	return 0;
 }
