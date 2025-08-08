@@ -1,5 +1,5 @@
-#include "opcodes.h"
-#include "chip8.h"
+#include "../includes/opcodes.h"
+#include "../includes/chip8.h"
 #include <stdlib.h>
 
 void op_noop(word code){
@@ -112,7 +112,7 @@ void op_8XY5(word code){
 	PC++;
 }
 void op_8XY6(word code){
-	byte X = (code && 0xF00) >> 8;
+	byte X = (code & 0xF00) >> 8;
 	V[0xF] = V[X] & 0x01;
 	V[X] >>= 1;
 	PC++;
@@ -156,9 +156,11 @@ void op_BNNN(word code){
 void op_CXNN(word code){
 	byte X = (code & 0xF00) >> 8;
 	byte NN = (code & 0xFF);
-	V[X] = (rand() %	0xFF) & NN;
+	int random = rand();
+	V[X] = (random %	0xFF) & NN;
 	PC++;
 }
+
 //0xDnnn
 void op_DXYN(word code){
 	byte X = (code & 0xF00) >> 8;
@@ -169,7 +171,9 @@ void op_DXYN(word code){
 
 	Sprite sprite;
 	sprite.height = N;
-	for (int i = 0; i > N; i++){
+	//printf("X=%X,x=%X, Y=%X, y=%X, N= %X\n", X, x, Y, y, N);
+	for (int i = 0; i < N; i++){
+		//printf("%08b\n", memory[I+i]);
 		sprite.buf[i] = memory[I+i];
 	}
 
@@ -209,7 +213,6 @@ void op_FX1E(word code){
 }
 const int FONT_ADDR = 0x50;
 
-typedef uint64_t line;
 void op_FX29(word code){
 	byte X = (code & 0xF00) >> 8;
 	I = get_font_addr(V[X]);

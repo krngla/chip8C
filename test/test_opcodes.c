@@ -334,6 +334,283 @@ bool test_8XY5() {
 	return true;
 }
 
+bool test_8XY6() {
+	reset_chip8();
+	for (int i = 0; i < 0xF; i++) {
+		byte X = i;
+		word opcode = X << 8;
+		V[X] = 0xAA;
+		op_8XY6(opcode);
+		if (V[X] != 0x55){
+			printf("V[%X],Unexpected V[X] value, want: 0x%X, got: 0x%X\n",
+					X, 0x55, V[X]);
+			return false;
+		}
+		if (V[0xF] != 0x00){
+			printf("V[%X],Unexpected V[F] value, want: 0x%X, got: 0x%X\n",
+					X, 0x00, V[0xF]);
+			return false;
+		}
+		op_8XY6(opcode);
+		if (V[X] != 0x2A){
+			printf("V[%X],Unexpected V[X] value, want: 0x%X, got: 0x%X\n",
+					X, 0x2A, V[X]);
+			return false;
+		}
+		if (V[0xF] != 0x01){
+			printf("V[%X],Unexpected V[F] value, want: 0x%X, got: 0x%X\n",
+					X, 0x01, V[0xF]);
+			return false;
+		}
+		V[X] = 0x00;
+	}
+	return true;
+}
+
+bool test_8XY7() {
+	reset_chip8();
+	for (int i = 0; i < 0xF; i++) {
+		byte X = i;
+		byte Y = (i + 1 ) % 0xF;
+		word opcode = ((X << 8) + (Y <<4));
+		V[X] = 0xA;
+		V[Y] = 0xAA;
+		op_8XY7(opcode);
+		if (V[X] != 0xA0){
+			printf("V[%X]:V[%X],Unexpected V[X] value, want: 0x%X, got: 0x%X\n",
+					X, Y, 0xA0, V[X]);
+			return false;
+		}
+		if (V[0xF] != 0x01){
+			printf("V[%X]:V[%X],Unexpected V[F] value, want: 0x%X, got: 0x%X\n",
+					X, Y, 0x01, V[0xF]);
+			return false;
+		}
+		V[X] = 0x11;
+		V[Y] = 0x10;
+		op_8XY7(opcode);
+		if (V[X] != 0xFF){
+			printf("V[%X]:V[%X],Unexpected V[X] value, want: 0x%X, got: 0x%X\n",
+					X, Y, 0xFF, V[X]);
+			return false;
+		}
+		if (V[0xF] != 0x00){
+			printf("V[%X]:V[%X],Unexpected V[F] value, want: 0x%X, got: 0x%X\n",
+					X, Y, 0x00, V[0xF]);
+			return false;
+		}
+		V[X] = 0x00;
+		V[Y] = 0x00;
+	}
+	return true;
+}
+
+bool test_8XYE() {
+	reset_chip8();
+	for (int i = 0; i < 0xF; i++) {
+		byte X = i;
+		word opcode = X << 8;
+		V[X] = 0x55;
+		op_8XYE(opcode);
+		if (V[X] != 0xAA){
+			printf("V[%X],Unexpected V[X] value, want: 0x%X, got: 0x%X\n",
+					X, 0xAA, V[X]);
+			return false;
+		}
+		if (V[0xF] != 0x00){
+			printf("V[%X],Unexpected V[F] value, want: 0x%X, got: 0x%X\n",
+					X, 0x00, V[0xF]);
+			return false;
+		}
+		op_8XYE(opcode);
+		if (V[X] != 0x54){
+			printf("V[%X],Unexpected V[X] value, want: 0x%X, got: 0x%X\n",
+					X, 0x54, V[X]);
+			return false;
+		}
+		if (V[0xF] != 0x01){
+			printf("V[%X],Unexpected V[F] value, want: 0x%X, got: 0x%X\n",
+					X, 0x01, V[0xF]);
+			return false;
+		}
+		V[X] = 0x00;
+	}
+	return true;
+}
+
+bool test_ANNN(){
+	reset_chip8();
+	for (int i = 0; i < 0x1000; i++) {
+		op_ANNN(i);
+		if (I != i){
+			printf("Unexpected I value, want: 0x%X, got: 0x%X\n",
+					i, I);
+			return false;
+		}
+	}
+	return true;
+}
+
+bool test_BNNN(){
+	reset_chip8();
+	V[0] = 50;
+	for (int i = 0x200; i < 0xE50; i++){
+		op_BNNN(i);
+		if (PC != 50 + i){
+			printf("(0x%03X) Unexpected PC value, want: 0x%X, got: 0x%X\n",
+					i, 50+i, PC);
+			return false;
+		}
+	}
+	return true;
+}
+
+bool test_CXNN(){
+	byte last = 0x10;
+	byte collisions = 0;
+	for (int i = 0; i < 100; i++ ){
+		op_CXNN(0x10F);
+		if (V[1] > 0x10){
+			printf("Random value out of range: 0x10 < 0x%02X\n", V[1]);
+			return false;
+		}
+		if (V[1] == last){
+			collisions++;
+		}
+		if (collisions == 10){
+			printf("Many collisions, got 10, sus\n");
+			return false;
+		}
+		last = V[1];
+	}
+	return true;
+}
+
+//idonno just gonna test for collisions
+bool test_DXYN(){
+	reset_chip8();
+	I = get_font_addr(0xa);
+	//printf("0x%X\n", I);
+	V[1] = 5;
+	V[2] = 5;
+	op_DXYN(0x125);
+	for(int i = 0; i < 32; i++){
+		//printf("%064lb\n", frame_buf[i]);
+		//printf("%016lX\n", frame_buf[i]);
+	}
+	if (V[0xF] == 1){
+		printf("Unexpected collision\n");
+		return false;
+	}
+	I = get_font_addr(0xb);
+	//printf("0x%X\n", I);
+	V[1] = 23;
+	V[2] = 15;
+	op_DXYN(0x125);
+	for(int i = 0; i < 32; i++){
+		//printf("%064lb\n", frame_buf[i]);
+		//printf("%016lX\n", frame_buf[i]);
+	}
+	if (V[0xF] == 1){
+		printf("Unexpected collision\n");
+		return false;
+	}
+	V[1] = 25;
+	op_DXYN(0x125);
+	if (V[0xF] == 0){
+		printf("Unexpected collision\n");
+		return false;
+	}
+	for(int i = 0; i < 32; i++){
+		//printf("%064lb\n", frame_buf[i]);
+		//printf("%016lX\n", frame_buf[i]);
+	}
+	return true;
+}
+
+bool test_EX9E(){
+	reset_chip8();
+	//TODO: implement
+	return true;
+}
+
+bool test_EXA1(){
+	reset_chip8();
+	//TODO: implement
+	return true;
+}
+
+bool test_FX07(){
+	reset_chip8();
+	delay_timer = 10;
+	op_FX07(0x100);
+	if (V[1] != 10){
+		printf("Unexpected V[1], want: %i, got: %i\n", 10, V[1]);
+		return false;
+	}
+	return true;
+}
+
+bool test_FX0A(){
+	reset_chip8();
+	//TODO: implement
+	return true;
+}
+
+bool test_FX15(){
+	reset_chip8();
+	V[1] = 10;
+	op_FX15(0x100);
+	if (delay_timer != 10){
+		printf("Unexpected delay_timer, want: %i, got: %i\n", 10, delay_timer);
+		return false;
+	}
+	return true;
+}
+
+bool test_FX18(){
+	reset_chip8();
+	V[1] = 10;
+	op_FX18(0x100);
+	if (sound_timer != 10){
+		printf("Unexpected sound_timer, want: %i, got: %i\n", 10, sound_timer);
+		return false;
+	}
+	return true;
+}
+
+bool test_FX1E(){
+	reset_chip8();
+	V[1] = 0x50;
+	I = 0x30;
+	op_FX1E(0x100);
+	if (I != 0x80){
+		printf("Unexpected I value, want: 0x%X, got: 0x%X\n", 0x80, I);
+		return false;
+	}
+	return true;
+}
+
+bool test_FX29(){
+	//Covered in test_get_font_addr()
+	return true;
+}
+
+bool test_FX33(){
+	//TODO: implement
+	return true;
+}
+
+bool test_FX55(){
+	//TODO: implement
+	return true;
+}
+
+bool test_FX65(){
+	//TODO: implement
+	return true;
+}
+
 int test_opcodes() {
   TEST(test_00E0);
   TEST(test_00EE);
@@ -350,5 +627,23 @@ int test_opcodes() {
 	TEST(test_8XY3);
 	TEST(test_8XY4);
 	TEST(test_8XY5);
+	TEST(test_8XY6);
+	TEST(test_8XY7);
+	TEST(test_8XYE);
+	TEST(test_ANNN);
+	TEST(test_BNNN);
+	TEST(test_CXNN);
+	TEST(test_DXYN);
+	TEST(test_EX9E);
+	TEST(test_EXA1);
+	TEST(test_FX07);
+	TEST(test_FX0A);
+	TEST(test_FX15);
+	TEST(test_FX18);
+	TEST(test_FX1E);
+	TEST(test_FX29);
+	TEST(test_FX33);
+	TEST(test_FX55);
+	TEST(test_FX65);
   return 0;
 }

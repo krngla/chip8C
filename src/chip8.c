@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "chip8.h"
+#include "../includes/chip8.h"
 #include <stdlib.h>
 
 byte memory[0x1000];
@@ -26,6 +26,7 @@ void reset_chip8(){
 		memory[i] = 0;
 	for (int i = 0; i < STACK_SIZE; i++)
 		stack[i] = 0;
+	load_fonts();
 }
 
 void core_dump(){
@@ -92,10 +93,17 @@ void clear_display(){
 
 void draw_sprite(byte x, byte y, Sprite sprite){
 	for (int i = 0; i < sprite.height; i++){
-		frame_buf[y] ^= sprite.buf[i] << x;
-		if ((frame_buf[y] & (sprite.buf[i] << x)) != 0xFFFF << x){
+		//printf("%04b\n",sprite.buf[i]);
+		line linebuf = (sprite.buf[i] << x);
+		//printf("pf:%064lb\n", frame_buf[y+i]);
+		frame_buf[y+i] ^= linebuf;
+		//printf("lb:%064lb\n", linebuf);
+		//printf("fl:%064lb\n", frame_buf[y+i]);
+		//printf("cb:%064lb\n", frame_buf[y+i] ^ linebuf);
+		if ((frame_buf[y+i] ^ linebuf) != 0x0000 << x){
 			V[0xF] = 1;
 		}
+		else V[0xF] = 0;
 	}
 }
 word get_font_addr(byte ch){

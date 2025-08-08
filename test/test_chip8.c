@@ -49,7 +49,7 @@ bool test_reset_chip8(){
 			printf("Failed to reset V[0x%X], want: 0, got %i\n", i, V[i]);
 			return false;
 		}
-	for (int i = 0; i < 0x1000; i++)
+	for (int i = 0x200; i < 0x1000; i++)
 		if (memory[i] != 0){
 			printf("Failed to reset memory[0x%X], want: 0, got %i\n", i, memory[i]);
 			return false;
