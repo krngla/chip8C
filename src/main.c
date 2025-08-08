@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
-#include "chip8.h"
-#include "opcodes.h"
+#include "../includes/chip8.h"
+#include "../includes/opcodes.h"
 
 
 word decode(word code) {

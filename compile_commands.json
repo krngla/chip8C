@@ -1,0 +1,9 @@
+[
+{	"directory": "build",
+	"command": "/usr/bin/clang -g --std=c89 -Wall -Wextra -Wpedantic -Werror -I./includes src/chip8.c src/opcodes.c src/main.c",
+	"file": "src/main.c"},
+
+{	"directory": "build",
+	"arguments": ["/usr/bin/clang -g --std=c89 -Wall -Wextra -Wpedantic -Werror -I./includes -I./test src/chip8.c src/opcodes.c test/test_main.c test/test_chip8.c test/test_opcodes.c"],
+	"file": "test/test_main.c"}
+]
